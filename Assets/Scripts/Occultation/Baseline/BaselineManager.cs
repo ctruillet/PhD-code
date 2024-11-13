@@ -31,6 +31,7 @@ public class BaselineManager : MonoBehaviour{
         feedBackManager.IsDoHover = true;
         GameObject.Find("Menu/ButtonCollection/Move Button").gameObject.SetActive(false);
         GameObject.Find("Menu/ButtonCollection/Rotate Button").gameObject.SetActive(false);
+        this.mode = Mode.SELECT;
     }
 
     public void Hide(){
@@ -39,12 +40,14 @@ public class BaselineManager : MonoBehaviour{
         feedBackManager.IsDoHover = false;
         GameObject.Find("Menu/ButtonCollection/Move Button").gameObject.SetActive(false);
         GameObject.Find("Menu/ButtonCollection/Rotate Button").gameObject.SetActive(false);
+        this.mode = Mode.HIDE;
     }
 
 
     public void SetOnSelectMode(){
         feedBackManager.layerMask |=  1 << LayerMask.NameToLayer("Objects");
         Model.gameObject.GetComponent<ModelDisplayBehavior>().displayMode = ModelDisplayBehavior.DisplayMode.SOLID;
+        this.mode = Mode.SELECT;
     }
 
     public void OnActionEnded(BaseInputEventData eventData){

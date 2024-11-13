@@ -75,3 +75,5 @@ crashlytics-build.properties
 /ProjectSettings
 /QCAR
 /.idea
+.vscode/extensions.json
+.vscode/launch.json

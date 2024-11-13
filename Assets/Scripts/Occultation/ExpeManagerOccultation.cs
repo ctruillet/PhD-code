@@ -425,7 +425,7 @@ public class ExpeManagerOccultation : mqttController, IMixedRealityInputActionHa
                             TimeToSeeTarget = TimeToSelect;
                         }
                         
-                        if(IsTechniqueIsInMovement){
+                        if(IsTechniqueIsInMovement || (Technique.Equals(TI.Baseline) && this.GetComponent<BaselineManager>().mode.Equals(BaselineManager.Mode.HIDE))){
                             TimeInMoveState += Time.deltaTime;
                             
 
@@ -465,14 +465,20 @@ public class ExpeManagerOccultation : mqttController, IMixedRealityInputActionHa
                         if(IsTargetGoodSelected){
                             if(HeadZone != null && !IsCameraInHeadZone()){
                                 TextInfo.SetText($"Go back in front of the model");
-                                TimeToSelect += Time.deltaTime;
-                                TimeInSelectState += Time.deltaTime;
-
-                                if(NbBadSelection > 0){
-                                    TimeInSelectStateSinceLastSelection += Time.deltaTime;
+                                if((Technique.Equals(TI.Baseline) && this.GetComponent<BaselineManager>().mode.Equals(BaselineManager.Mode.HIDE))){
+                                    TimeInMoveState += Time.deltaTime;
                                 }else{
-                                    TimeInFirstSelectState += Time.deltaTime;
+                                    TimeInSelectState += Time.deltaTime;
+                                    if(NbBadSelection > 0){
+                                        TimeInSelectStateSinceLastSelection += Time.deltaTime;
+                                    }else{
+                                        TimeInFirstSelectState += Time.deltaTime;
+                                    }
                                 }
+                                TimeToSelect += Time.deltaTime;
+                                
+
+                                
                                 
                                 if(!IsSendLogSelectionNeedToBeSend){
 
@@ -1410,8 +1416,8 @@ public class ExpeManagerOccultation : mqttController, IMixedRealityInputActionHa
                 break;
         }
 
-        bool isNewTIMovement = (nbInteraction > 1);
-        bool isError = (NbBadSelection > 0);
+        int isNewTIMovement = (nbInteraction > 1) ? 1 : 0;
+        int isError = (NbBadSelection > 0) ? 1 : 0;
 
         string TechniqueName = $"{Technique}";
 
