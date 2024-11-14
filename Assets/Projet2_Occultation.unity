@@ -36347,7 +36347,7 @@ MonoBehaviour:
   NbRayOnConsigne: 0
   IsRayOnConsigne: 0
   Model: {fileID: 50546471}
-  NbRepetition: 2
+  NbRepetition: 3
   NbTrials: 6
   ObjectToSelectMaterial: {fileID: 2100000, guid: 0f97150d494caf9448c5207cd7e95be5, type: 2}
   NextObjectToSelectMaterial: {fileID: 2100000, guid: f0ea97247507e16448d66a862a7ca3bf, type: 2}

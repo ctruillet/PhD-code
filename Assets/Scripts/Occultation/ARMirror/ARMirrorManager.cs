@@ -31,6 +31,7 @@ public class ARMirrorManager : MonoBehaviour, IMixedRealityInputActionHandler{
     public bool isvMirrorMove = false;
     public bool isvMirrorRotate = false;
     private Vector3 Rotation;
+    private Quaternion RotationOfMirror = new Quaternion();
     public Quaternion Hand = new Quaternion();
     public float TimeClickOnMirror = 0.0f;
     public float TimeClickOnTable = 0.0f;
@@ -143,6 +144,8 @@ public class ARMirrorManager : MonoBehaviour, IMixedRealityInputActionHandler{
 
         isvMirrorMove = true;
         Rotation = this.gameObject.transform.rotation.eulerAngles;
+        RotationOfMirror = this.transform.rotation; 
+
 
     }
 
@@ -156,7 +159,7 @@ public class ARMirrorManager : MonoBehaviour, IMixedRealityInputActionHandler{
         if (HandJointUtils.TryGetJointPose(TrackedHandJoint.Wrist, Handedness.Right, out MixedRealityPose joint)){
             // Quaternion rotationOffset = Hand * Quaternion.Inverse(joint.Rotation);
             // this.gameObject.transform.rotation = RotationOfMirror * rotationOffset;
-            this.gameObject.transform.rotation = Quaternion.LookRotation(-joint.Forward, joint.Up);
+            this.gameObject.transform.rotation = RotationOfMirror * Hand * Quaternion.Inverse(joint.Rotation);
         }else{
             return;
         }
