@@ -19,7 +19,7 @@ public class ExpeManagerOccultation : mqttController, IMixedRealityInputActionHa
     public enum ACTION{MOVEMENT, SELECTION, WAITING, END}
     public STATE State = STATE.WAITING;
     public ACTION Action = ACTION.WAITING;
-    public enum TI{ARMirror, ARPortal, VMirror, ClippingPlane, AscendingProbe, BalloonProbe, Baseline}
+    public enum TI{ARMirror, ARPortal, VMirror, ClippingPlane, AscendingProbe, BalloonProbe, Baseline, ConeProbe}
     public TI Technique = TI.ARMirror;
     public enum SELECTION_MODE{PINCH, CONTROLLER};
     public SELECTION_MODE SelectionMode = SELECTION_MODE.CONTROLLER;
@@ -30,6 +30,7 @@ public class ExpeManagerOccultation : mqttController, IMixedRealityInputActionHa
     public GameObject ClippingPlaneGameObject;
     public GameObject StairProbeGameObject;
     public GameObject BalloonProbeGameObject;
+    public GameObject ConeProbeGameObject;
     public FeedBackManager FeedBackManager;
 
     [Header("INFORMATIONS")]
@@ -224,6 +225,13 @@ public class ExpeManagerOccultation : mqttController, IMixedRealityInputActionHa
                             }
                             inCameraDetector.SetTarget(l2);
                             break;
+                        case TI.ConeProbe:
+                            List<GameObject> l3 = new List<GameObject>();
+                            foreach(GameObject t in GameObjectsTargets){
+                                l3.Add(ConeProbeGameObject.GetComponent<ConeProbe>().GetProbeObjectFromObject(t));
+                            }
+                            inCameraDetector.SetTarget(l3);
+                            break;
                     }
 
                     // UpdateInstruction();
@@ -260,6 +268,9 @@ public class ExpeManagerOccultation : mqttController, IMixedRealityInputActionHa
                             break;
                         case TI.BalloonProbe:
                             inCameraDetector.SetTarget(BalloonProbeGameObject.GetComponent<BalloonProbe>().GetProbeObjectFromObject(target));
+                            break;
+                        case TI.ConeProbe:
+                            inCameraDetector.SetTarget(ConeProbeGameObject.GetComponent<ConeProbe>().GetProbeObjectFromObject(target));
                             break;
                     }
 
@@ -312,12 +323,12 @@ public class ExpeManagerOccultation : mqttController, IMixedRealityInputActionHa
 
         switch (State){
             case STATE.WAITING:
-                TextInfo.SetText($"Attente du début de l'expérience");
+                TextInfo.SetText($"Attente du début de l'expérience\n{UserID}");
                 break;
             case STATE.MQTT:
                 
                 if(!IsMQTTConnected){
-                    TextInfo.SetText($"MQTT connection in progress");
+                    TextInfo.SetText($"MQTT connection in progress\n{UserID}");
                     GetMessageMQTT();
                     if(MQTTmsgs.Count > 0){
                         foreach(string msg in MQTTmsgs){
@@ -334,7 +345,7 @@ public class ExpeManagerOccultation : mqttController, IMixedRealityInputActionHa
                         TimeToConnectMQTT = 0;
                     }
                 }else{
-                    TextInfo.SetText($"Connected to MQTT");
+                    TextInfo.SetText($"Connected to MQTT\n{UserID}");
                 }
                 break;
 
@@ -602,8 +613,7 @@ public class ExpeManagerOccultation : mqttController, IMixedRealityInputActionHa
                                     // TEST
                                     // NextTarget(); 
                                 }
-                            }
-                            else{
+                            }else{
                                 // Debug.Log("WAITING GO TO MOVEMENT");
                                 Action = ACTION.MOVEMENT;
                                 ResetData();
@@ -709,6 +719,15 @@ public class ExpeManagerOccultation : mqttController, IMixedRealityInputActionHa
                                 CheckIfItISGoodSelection();
                             }
                         break;
+                    case TI.ConeProbe:
+                        if(ConeProbeGameObject.GetComponent<ConeProbe>().mode == ConeProbe.Mode.SELECT &&
+                            (FeedBackManager.GameObjectHit != null && 
+                            (FeedBackManager.GameObjectHit.CompareTag("Object") || FeedBackManager.GameObjectHit.CompareTag("ProbeObject") || FeedBackManager.GameObjectHit.CompareTag("Table")))){
+                                // On fait la tâche et l'utilisateur vient de clicker pour selectionner la cible
+                                Action = ACTION.SELECTION;
+                                CheckIfItISGoodSelection();
+                            }
+                        break;
                     case TI.Baseline:
                         // Debug.Log("Baseline - click");
                         if(FeedBackManager.GameObjectHit != null && (FeedBackManager.GameObjectHit.CompareTag("Object") || FeedBackManager.GameObjectHit.CompareTag("Table"))){
@@ -739,6 +758,10 @@ public class ExpeManagerOccultation : mqttController, IMixedRealityInputActionHa
                 SetMaterialForBalloonProbe(targetsToUpdate, materialToApply);
             }
 
+            if (Technique.Equals(TI.ConeProbe)) {
+                SetMaterialForConeProbe(targetsToUpdate, materialToApply);
+            }
+
             if(materialToApply.Equals(ObjectGoodSelectMaterial) && NbTargetChainingDone >= NbTargetChaining){
 
             }else{
@@ -756,6 +779,10 @@ public class ExpeManagerOccultation : mqttController, IMixedRealityInputActionHa
 
             if (Technique.Equals(TI.BalloonProbe)) {
                 SetMaterialForBalloonProbe(GameObjectTarget, materialToApply);
+            }
+
+            if (Technique.Equals(TI.ConeProbe)) {
+                SetMaterialForConeProbe(GameObjectTarget, materialToApply);
             }
 
             UpdateFeedBackManagerMaterial(GameObjectTarget, materialToApply);
@@ -799,6 +826,10 @@ public class ExpeManagerOccultation : mqttController, IMixedRealityInputActionHa
 
     private void SetMaterialForBalloonProbe(GameObject target, Material material) {
         BalloonProbeGameObject.GetComponent<BalloonProbe>().GetProbeObjectFromObject(target).GetComponent<Renderer>().material = material;
+    }
+
+    private void SetMaterialForConeProbe(GameObject target, Material material) {
+        ConeProbeGameObject.GetComponent<ConeProbe>().GetProbeObjectFromObject(target).GetComponent<Renderer>().material = material;
     }
 
     private void UpdateFeedBackManagerMaterial(GameObject target, Material material) {
@@ -926,6 +957,10 @@ public class ExpeManagerOccultation : mqttController, IMixedRealityInputActionHa
                 IsTargetGoodSelected = BalloonProbeGameObject.GetComponent<BalloonProbe>().GetObjectFromProbeObject(TargetJustPointedAt).Equals(GameObjectTarget);
                 TargetJustSelected = GameObjectTarget;
 
+            }else if(Technique.Equals(TI.ConeProbe)){
+                IsTargetGoodSelected = ConeProbeGameObject.GetComponent<ConeProbe>().GetObjectFromProbeObject(TargetJustPointedAt).Equals(GameObjectTarget);
+                TargetJustSelected = GameObjectTarget;
+            
             }else{
                 if(TargetJustPointedAt != null){
                     IsTargetGoodSelected = TargetJustPointedAt.Equals(GameObjectTarget);   
@@ -953,6 +988,7 @@ public class ExpeManagerOccultation : mqttController, IMixedRealityInputActionHa
                 }
 
                 IsTargetGoodSelected = isTargetGoodSelected;
+
             }else if(Technique.Equals(TI.BalloonProbe)){
                 var isTargetGoodSelected = false;
                 if(BalloonProbeGameObject.GetComponent<BalloonProbe>().GetObjectFromProbeObject(TargetJustPointedAt).Equals(targetToSelect)){
@@ -962,6 +998,17 @@ public class ExpeManagerOccultation : mqttController, IMixedRealityInputActionHa
                 }
 
                 IsTargetGoodSelected = isTargetGoodSelected;
+
+            }else if(Technique.Equals(TI.ConeProbe)){
+                var isTargetGoodSelected = false;
+                if(ConeProbeGameObject.GetComponent<ConeProbe>().GetObjectFromProbeObject(TargetJustPointedAt).Equals(targetToSelect)){
+                    isTargetGoodSelected = true;
+                    GameObjectsTargetsDone.Add(targetToSelect);
+                    TargetJustSelected = targetToSelect;
+                }
+
+                IsTargetGoodSelected = isTargetGoodSelected;
+
             }else{
                 if(TargetJustPointedAt != null){
                     var isTargetGoodSelected = false;
@@ -1081,6 +1128,10 @@ public class ExpeManagerOccultation : mqttController, IMixedRealityInputActionHa
                 currentTarget = BalloonProbeGameObject.GetComponent<BalloonProbe>().GetProbeObjectFromObject(currentTarget);
             }
 
+            if(Technique.Equals(TI.ConeProbe)){
+                currentTarget = ConeProbeGameObject.GetComponent<ConeProbe>().GetProbeObjectFromObject(currentTarget);
+            }
+
             CurrentObject_Text.transform.position = currentTarget.transform.position;
             CurrentObject_Text.transform.rotation = currentTarget.transform.rotation;
             CurrentObject_Text.transform.localScale = new Vector3(0.025f, 0.025f, 0.025f);
@@ -1098,6 +1149,10 @@ public class ExpeManagerOccultation : mqttController, IMixedRealityInputActionHa
             if(Technique.Equals(TI.BalloonProbe)){
                 nextTarget = BalloonProbeGameObject.GetComponent<BalloonProbe>().GetProbeObjectFromObject(nextTarget);
             }
+            if(Technique.Equals(TI.ConeProbe)){
+                nextTarget = ConeProbeGameObject.GetComponent<ConeProbe>().GetProbeObjectFromObject(nextTarget);
+            }
+
             NextObject_Text.transform.position = nextTarget.transform.position;
             NextObject_Text.transform.rotation = nextTarget.transform.rotation;
             NextObject_Text.transform.localScale = new Vector3(0.025f, 0.025f, 0.025f);
@@ -1115,6 +1170,7 @@ public class ExpeManagerOccultation : mqttController, IMixedRealityInputActionHa
                 ClippingPlaneGameObject.GetComponent<ClippingPlaneTechnique>().SetActive(false);
                 StairProbeGameObject.SetActive(false);
                 BalloonProbeGameObject.SetActive(false);
+                ConeProbeGameObject.SetActive(false);
                 this.GetComponent<BaselineManager>().enabled = false;
                 inCameraDetector.camera = ARMirrorGameObject.GetComponent<ARMirrorManager>().MirrorCamera;
 
@@ -1130,6 +1186,7 @@ public class ExpeManagerOccultation : mqttController, IMixedRealityInputActionHa
                 ClippingPlaneGameObject.GetComponent<ClippingPlaneTechnique>().SetActive(false);
                 StairProbeGameObject.SetActive(false);
                 BalloonProbeGameObject.SetActive(false);
+                ConeProbeGameObject.SetActive(false);
                 this.GetComponent<BaselineManager>().enabled = false;
                 inCameraDetector.camera = VMirrorGameObject.GetComponent<vMirrorManager>().MirrorCamera;
                 break;
@@ -1140,6 +1197,7 @@ public class ExpeManagerOccultation : mqttController, IMixedRealityInputActionHa
                 ClippingPlaneGameObject.GetComponent<ClippingPlaneTechnique>().SetActive(false);
                 StairProbeGameObject.SetActive(false);
                 BalloonProbeGameObject.SetActive(false);
+                ConeProbeGameObject.SetActive(false);
                 this.GetComponent<BaselineManager>().enabled = false;
                 inCameraDetector.camera = ARPortalGameObject.GetComponent<arPortalManager>().ARPortalCamera;
                 break;
@@ -1150,6 +1208,7 @@ public class ExpeManagerOccultation : mqttController, IMixedRealityInputActionHa
                 ClippingPlaneGameObject.GetComponent<ClippingPlaneTechnique>().SetActive(true);
                 StairProbeGameObject.SetActive(false);
                 BalloonProbeGameObject.SetActive(false);
+                ConeProbeGameObject.SetActive(false);
                 this.GetComponent<BaselineManager>().enabled = false;
                 inCameraDetector.camera = Camera.main;
 
@@ -1166,6 +1225,7 @@ public class ExpeManagerOccultation : mqttController, IMixedRealityInputActionHa
                 ClippingPlaneGameObject.GetComponent<ClippingPlaneTechnique>().SetActive(false);
                 StairProbeGameObject.SetActive(true);
                 BalloonProbeGameObject.SetActive(false);
+                ConeProbeGameObject.SetActive(false);
                 this.GetComponent<BaselineManager>().enabled = false;
                 inCameraDetector.camera = Camera.main;
 
@@ -1184,6 +1244,7 @@ public class ExpeManagerOccultation : mqttController, IMixedRealityInputActionHa
                 ClippingPlaneGameObject.GetComponent<ClippingPlaneTechnique>().SetActive(false);
                 StairProbeGameObject.SetActive(false);
                 BalloonProbeGameObject.SetActive(true);
+                ConeProbeGameObject.SetActive(false);
                 this.GetComponent<BaselineManager>().enabled = false;
                 inCameraDetector.camera = Camera.main;
 
@@ -1195,7 +1256,19 @@ public class ExpeManagerOccultation : mqttController, IMixedRealityInputActionHa
                 ClippingPlaneGameObject.GetComponent<ClippingPlaneTechnique>().SetActive(false);
                 StairProbeGameObject.SetActive(false);
                 BalloonProbeGameObject.SetActive(false);
+                ConeProbeGameObject.SetActive(false);
                 this.GetComponent<BaselineManager>().enabled = true;
+                inCameraDetector.camera = Camera.main;
+                break;
+            case TI.ConeProbe:
+                ARMirrorGameObject.SetActive(false);
+                VMirrorGameObject.SetActive(false);
+                ARPortalGameObject.SetActive(false);
+                ClippingPlaneGameObject.GetComponent<ClippingPlaneTechnique>().SetActive(false);
+                StairProbeGameObject.SetActive(false);
+                BalloonProbeGameObject.SetActive(false);
+                ConeProbeGameObject.SetActive(true);
+                this.GetComponent<BaselineManager>().enabled = false;
                 inCameraDetector.camera = Camera.main;
                 break;
             default:
@@ -1232,6 +1305,8 @@ public class ExpeManagerOccultation : mqttController, IMixedRealityInputActionHa
                 return inCameraDetector.CheckTargetVisibility(camera, StairProbeGameObject.GetComponent<StairProbe>().GetProbeObjectFromObject(target));
             case TI.BalloonProbe:
                 return inCameraDetector.CheckTargetVisibility(camera, BalloonProbeGameObject.GetComponent<BalloonProbe>().GetProbeObjectFromObject(target));
+            case TI.ConeProbe:
+                return inCameraDetector.CheckTargetVisibility(camera, ConeProbeGameObject.GetComponent<ConeProbe>().GetProbeObjectFromObject(target));
             case TI.Baseline:
                 return inCameraDetector.CheckTargetVisibility(camera, target);
         }
@@ -1281,6 +1356,9 @@ public class ExpeManagerOccultation : mqttController, IMixedRealityInputActionHa
             case TI.BalloonProbe:
                 BalloonProbeGameObject.GetComponent<BalloonProbe>().Reset();
                 break;
+            case TI.ConeProbe:
+                ConeProbeGameObject.GetComponent<ConeProbe>().Reset();
+                break;
             case TI.Baseline:
                 GetComponent<BaselineManager>().Reset();
                 break;
@@ -1313,6 +1391,9 @@ public class ExpeManagerOccultation : mqttController, IMixedRealityInputActionHa
                 break;
             case TI.BalloonProbe:
                 BalloonProbeGameObject.GetComponent<BalloonProbe>().Hide();
+                break;
+            case TI.ConeProbe:
+                ConeProbeGameObject.GetComponent<ConeProbe>().Hide();
                 break;
             case TI.Baseline:
                 GetComponent<BaselineManager>().Hide();
@@ -1348,6 +1429,9 @@ public class ExpeManagerOccultation : mqttController, IMixedRealityInputActionHa
         float ascendingProbeHeight = 0;
 
         float balloonProbeRadius = 0;
+
+        float coneProbeRadius = 0;
+        float coneProbeHeight = 0;
 
         GameObject target;
         target = TargetJustSelected == null ? CurrentTargets[IndexTarget] : TargetJustSelected;
@@ -1411,6 +1495,11 @@ public class ExpeManagerOccultation : mqttController, IMixedRealityInputActionHa
                 nbInteraction = BalloonProbeGameObject.GetComponent<BalloonProbe>().NbInteraction;
                 balloonProbeRadius = BalloonProbeGameObject.GetComponent<BalloonProbe>().Radius;
                 break;
+            case TI.ConeProbe:
+                nbInteraction = ConeProbeGameObject.GetComponent<ConeProbe>().NbInteraction;
+                coneProbeRadius = ConeProbeGameObject.GetComponent<ConeProbe>().Radius;
+                coneProbeHeight = ConeProbeGameObject.GetComponent<ConeProbe>().Height;
+                break;
             case TI.Baseline:
             default:
                 break;
@@ -1440,12 +1529,28 @@ public class ExpeManagerOccultation : mqttController, IMixedRealityInputActionHa
             case TI.BalloonProbe:
                 TechniqueName = $"BalloonProbeAR";
                 break;
+            case TI.ConeProbe:
+                TechniqueName = $"ConeProbe";
+                break;
             case TI.Baseline:
                 TechniqueName = $"Baseline";
                 break;
             default:
                 TechniqueName = $"{Technique}";
                 break;
+        }
+
+        var block = 0;
+        if(State.Equals(STATE.TRAINING)){
+            block = 0;
+        }else if(State.Equals(STATE.EXPERIMENT)){
+            if((IndexTarget + NbTargetChainingDone)<16){
+                block = 1;
+            }else if((IndexTarget + NbTargetChainingDone)<32){
+                block = 2;
+            }else if((IndexTarget + NbTargetChainingDone)<48){
+                block = 3;
+            }
         }
         
 
@@ -1461,6 +1566,7 @@ public class ExpeManagerOccultation : mqttController, IMixedRealityInputActionHa
                 target.transform.parent.parent.name + ";" +          // Left / Middle / Right
                 target.transform.parent.parent.parent.name + ";" +   // Near / Middle / Far
                 (IndexTarget + NbTargetChainingDone) + ";" +
+                block + ";" +
                 NbTargetChainingDone + ";" +
                 LinkBetweenTargets + ";" +
                 TimeToSelect + ";" + 
@@ -1496,6 +1602,8 @@ public class ExpeManagerOccultation : mqttController, IMixedRealityInputActionHa
                 ascendingProbeDepth + ";" +
                 ascendingProbeHeight + ";" +
                 balloonProbeRadius + ";" +
+                coneProbeRadius + ";" +
+                coneProbeHeight + ";" +
                 distanceToTarget + ";" +
                 DistanceDueToPinch + ";" +
                 OriginOfRay.x + ";" + 
@@ -1559,6 +1667,9 @@ public class ExpeManagerOccultation : mqttController, IMixedRealityInputActionHa
             case TI.BalloonProbe:
                 BalloonProbeGameObject.GetComponent<BalloonProbe>().OnActionStarted(eventData);
                 break;
+            case TI.ConeProbe:
+                ConeProbeGameObject.GetComponent<ConeProbe>().OnActionStarted(eventData);
+                break;
             case TI.Baseline:
                 GetComponent<BaselineManager>().OnActionStarted(eventData);
                 break;
@@ -1608,6 +1719,9 @@ public class ExpeManagerOccultation : mqttController, IMixedRealityInputActionHa
             case TI.BalloonProbe:
                 BalloonProbeGameObject.GetComponent<BalloonProbe>().OnActionEnded(eventData);
                 break;
+            case TI.ConeProbe:
+                ConeProbeGameObject.GetComponent<ConeProbe>().OnActionEnded(eventData);
+                break;
             case TI.Baseline:
                 GetComponent<BaselineManager>().OnActionEnded(eventData);
                 break;
@@ -1640,6 +1754,11 @@ public class ExpeManagerOccultation : mqttController, IMixedRealityInputActionHa
                     case TI.BalloonProbe:
                         if(BalloonProbeGameObject.GetComponent<BalloonProbe>().mode == BalloonProbe.Mode.ROTATE){
                             BalloonProbeGameObject.GetComponent<BalloonProbe>().SetOnSelectMode();
+                        }
+                        break;
+                    case TI.ConeProbe:
+                        if(ConeProbeGameObject.GetComponent<ConeProbe>().mode == ConeProbe.Mode.ROTATE){
+                            ConeProbeGameObject.GetComponent<ConeProbe>().SetOnSelectMode();
                         }
                         break;
                     case TI.Baseline:
@@ -1687,6 +1806,9 @@ public class ExpeManagerOccultation : mqttController, IMixedRealityInputActionHa
                 case TI.BalloonProbe:
                     nbInteraction = BalloonProbeGameObject.GetComponent<BalloonProbe>().NbInteraction;
                     break;
+                case TI.ConeProbe:
+                    nbInteraction = ConeProbeGameObject.GetComponent<ConeProbe>().NbInteraction;
+                    break;
                 case TI.Baseline:
                 default:
                     break;
@@ -1717,6 +1839,9 @@ public class ExpeManagerOccultation : mqttController, IMixedRealityInputActionHa
                     break;
                 case TI.BalloonProbe:
                     BalloonProbeGameObject.GetComponent<BalloonProbe>().OnButtonAction(button, isPressed);
+                    break;
+                case TI.ConeProbe:
+                    ConeProbeGameObject.GetComponent<ConeProbe>().OnButtonAction(button, isPressed);
                     break;
                 case TI.Baseline:
                     GetComponent<BaselineManager>().OnButtonAction(button, isPressed);
@@ -1757,30 +1882,33 @@ public class ExpeManagerOccultation : mqttController, IMixedRealityInputActionHa
         }
     }
 
-    public void OnClickOnButtonMoveEvent(){
-        switch(Technique){
-            case TI.ARMirror:
-                ARMirrorGameObject.GetComponent<ARMirrorManager>().SetOnMoveMode();
-                break;
-            case TI.VMirror:
-                VMirrorGameObject.GetComponent<vMirrorManager>().SetOnMoveMode();
-                break;
-            case TI.ARPortal:
-                ARPortalGameObject.GetComponent<arPortalManager>().SetOnMoveMode();
-                break;
-            case TI.ClippingPlane:
-                ClippingPlaneGameObject.GetComponent<ClippingPlaneTechnique>().SetOnMoveMode();
-                break;
-            case TI.AscendingProbe:
-                StairProbeGameObject.GetComponent<StairProbe>().SetOnMoveMode();
-                break;
-            case TI.BalloonProbe:
-                BalloonProbeGameObject.GetComponent<BalloonProbe>().SetOnMoveMode();
-                break;
-            default:
-                break;
-        }
-    }
+    // public void OnClickOnButtonMoveEvent(){
+    //     switch(Technique){
+    //         case TI.ARMirror:
+    //             ARMirrorGameObject.GetComponent<ARMirrorManager>().SetOnMoveMode();
+    //             break;
+    //         case TI.VMirror:
+    //             VMirrorGameObject.GetComponent<vMirrorManager>().SetOnMoveMode();
+    //             break;
+    //         case TI.ARPortal:
+    //             ARPortalGameObject.GetComponent<arPortalManager>().SetOnMoveMode();
+    //             break;
+    //         case TI.ClippingPlane:
+    //             ClippingPlaneGameObject.GetComponent<ClippingPlaneTechnique>().SetOnMoveMode();
+    //             break;
+    //         case TI.AscendingProbe:
+    //             StairProbeGameObject.GetComponent<StairProbe>().SetOnMoveMode();
+    //             break;
+    //         case TI.BalloonProbe:
+    //             BalloonProbeGameObject.GetComponent<BalloonProbe>().SetOnMoveMode();
+    //             break;
+    //         case TI.ConeProbe:
+    //             ConeProbeGameObject.GetComponent<ConeProbe>().SetOnMoveMode();
+    //             break;
+    //         default:
+    //             break;
+    //     }
+    // }
 
     public void OnClickOnButtonRotateEvent(){
         switch(Technique){
@@ -1800,6 +1928,9 @@ public class ExpeManagerOccultation : mqttController, IMixedRealityInputActionHa
                 break;
             case TI.BalloonProbe:
                 BalloonProbeGameObject.GetComponent<BalloonProbe>().SetOnRotateMode();
+                break;
+            case TI.ConeProbe:
+                ConeProbeGameObject.GetComponent<ConeProbe>().SetOnRotateMode();
                 break;
             default:
                 break;

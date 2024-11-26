@@ -302,6 +302,7 @@ public class arPortalManager : MonoBehaviour{
 
                         break;
                 }
+                IsClickOnTable = isPressed;
                 TimeClickOnTable = 0.0f;
 
             }

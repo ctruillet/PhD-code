@@ -36298,6 +36298,7 @@ MonoBehaviour:
   ClippingPlaneGameObject: {fileID: 1108828342}
   StairProbeGameObject: {fileID: 448527083}
   BalloonProbeGameObject: {fileID: 2001404981}
+  ConeProbeGameObject: {fileID: 1075048514}
   FeedBackManager: {fileID: 676267200}
   TextInfo: {fileID: 1477138925}
   DebugText: {fileID: 1774286320}
@@ -36347,8 +36348,8 @@ MonoBehaviour:
   NbRayOnConsigne: 0
   IsRayOnConsigne: 0
   Model: {fileID: 50546471}
-  NbRepetition: 3
-  NbTrials: 6
+  NbRepetition: 2
+  NbTrials: 8
   ObjectToSelectMaterial: {fileID: 2100000, guid: 0f97150d494caf9448c5207cd7e95be5, type: 2}
   NextObjectToSelectMaterial: {fileID: 2100000, guid: f0ea97247507e16448d66a862a7ca3bf, type: 2}
   ObjectGoodSelectMaterial: {fileID: 2100000, guid: fd8d6f8d702d4c54985d126fdc7b46e0, type: 2}
@@ -58061,6 +58062,67 @@ MeshFilter:
   m_PrefabAsset: {fileID: 0}
   m_GameObject: {fileID: 1074475589}
   m_Mesh: {fileID: 10202, guid: 0000000000000000e000000000000000, type: 0}
+--- !u!1 &1075048514
+GameObject:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  serializedVersion: 6
+  m_Component:
+  - component: {fileID: 1075048515}
+  - component: {fileID: 1075048516}
+  m_Layer: 7
+  m_Name: ConeProbe
+  m_TagString: Untagged
+  m_Icon: {fileID: 0}
+  m_NavMeshLayer: 0
+  m_StaticEditorFlags: 0
+  m_IsActive: 0
+--- !u!4 &1075048515
+Transform:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 1075048514}
+  m_LocalRotation: {x: 0, y: 0, z: 0, w: 1}
+  m_LocalPosition: {x: 0, y: 0, z: 0}
+  m_LocalScale: {x: 1, y: 1, z: 1}
+  m_ConstrainProportionsScale: 0
+  m_Children: []
+  m_Father: {fileID: 1537302595}
+  m_RootOrder: 3
+  m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
+--- !u!114 &1075048516
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 1075048514}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: e8454e08bdb7f554ab30d8caa87dafdd, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: 
+  expeManagerOccultation: {fileID: 676267210}
+  feedBackManager: {fileID: 676267200}
+  Radius: 0.1
+  Height: 0.2
+  CutOff: 0.95
+  prefab: {fileID: 5300123568546179129, guid: 78b0d73557e40f54095c90e121918d0c, type: 3}
+  Objects: []
+  ProbeObjects: []
+  CutoffProbe: {fileID: 1873808813}
+  ProbeMaterial: {fileID: 2100000, guid: b157d949783e7a445b252053050d3748, type: 2}
+  mode: 1
+  Model: {fileID: 50546473}
+  IsClickOnTable: 0
+  TimeClickOnTable: 0
+  TimeThresholdMove: 0.5
+  NbInteraction: 0
+  LineRendererMaterial: {fileID: 2100000, guid: aa2637ea3babdfb428709c956ff0ae54, type: 2}
 --- !u!1 &1077656320
 GameObject:
   m_ObjectHideFlags: 0
@@ -295882,6 +295944,7 @@ Transform:
   - {fileID: 448527084}
   - {fileID: 1108828343}
   - {fileID: 2001404982}
+  - {fileID: 1075048515}
   m_Father: {fileID: 676267205}
   m_RootOrder: 3
   m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
@@ -315096,6 +315159,51 @@ MonoBehaviour:
   feedBackManager: {fileID: 676267200}
   distanceToPoint: 0.2
   Target: {x: 0, y: 0, z: 0}
+--- !u!1 &1873808813
+GameObject:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  serializedVersion: 6
+  m_Component:
+  - component: {fileID: 1873808815}
+  - component: {fileID: 1873808814}
+  m_Layer: 0
+  m_Name: Plane
+  m_TagString: Untagged
+  m_Icon: {fileID: 0}
+  m_NavMeshLayer: 0
+  m_StaticEditorFlags: 0
+  m_IsActive: 1
+--- !u!114 &1873808814
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 1873808813}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: d128f644966c7164dbfb404e8c8c62a3, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: 
+  mat: {fileID: 2100000, guid: 4c6fda8d9aace5347bdd083541739fbe, type: 2}
+--- !u!4 &1873808815
+Transform:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 1873808813}
+  m_LocalRotation: {x: 1, y: -0, z: -0, w: 0}
+  m_LocalPosition: {x: 0, y: -0.3, z: 1}
+  m_LocalScale: {x: 1.9968, y: 0, z: 0}
+  m_ConstrainProportionsScale: 0
+  m_Children: []
+  m_Father: {fileID: 0}
+  m_RootOrder: 20
+  m_LocalEulerAnglesHint: {x: 180, y: 0, z: 0}
 --- !u!1 &1874075295
 GameObject:
   m_ObjectHideFlags: 0

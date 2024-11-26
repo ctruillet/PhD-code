@@ -511,6 +511,7 @@ public class ClippingPlaneTechnique : MonoBehaviour, IMixedRealityInputActionHan
                     case Mode.HIDE:
                         break;
                 }
+                IsClickOnTable = isPressed;
                 TimeClickOnTable = 0.0f;
             }
         }

@@ -524,6 +524,7 @@ public class BalloonProbe : MonoBehaviour{
                     case Mode.HIDE:
                         break;
                 }
+                IsClickOnTable = isPressed;
                 TimeClickOnTable = 0.0f;
             }
         }
