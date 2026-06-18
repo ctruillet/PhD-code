@@ -93,11 +93,11 @@ Material:
     - _ZTest: 4
     - _ZWrite: 1
     m_Colors:
-    - _BackgroundColor: {r: 0.23584905, g: 0.23584905, b: 0.23584905, a: 0}
+    - _BackgroundColor: {r: 0.235849, g: 0.235849, b: 0.235849, a: 0}
     - _BaseColor: {r: 0.0036224083, g: 0.24982113, b: 0.49264705, a: 1}
     - _Color: {r: 1, g: 1, b: 1, a: 1}
     - _EmissionColor: {r: 0, g: 0, b: 0, a: 1}
-    - _MainColor: {r: 0, g: 0, b: 0, a: 1}
+    - _MainColor: {r: 1, g: 0.83582294, b: 0, a: 1}
     - _SecondaryColor: {r: 0, g: 0, b: 0, a: 1}
     - _WireColor: {r: 0, g: 0.66896534, b: 1, a: 1}
   m_BuildTextureStacks: []

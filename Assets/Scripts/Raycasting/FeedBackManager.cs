@@ -38,6 +38,7 @@ public class FeedBackManager : MonoBehaviour, IMixedRealityInputActionHandler{
 
     [Header("Ray")]
     public float MaxDistanceOfRay = 2.3f;
+    public float DistanceOriginRay = -0.1f;
     public float RadiusOfRay = 0.003f;
     public float RadiusOfEndRay = 0.008f;
     public float DistanceThreshold = 0.1f;
@@ -406,7 +407,7 @@ public class FeedBackManager : MonoBehaviour, IMixedRealityInputActionHandler{
                         if(useEyes){
                             ChangePositionOfRayFeedback(this.Origin, this.Impact);
                         }else{
-                            ChangePositionOfRayFeedback(this.Origin + this.Direction * 0.15f, this.Impact);
+                            ChangePositionOfRayFeedback(this.Origin + this.Direction * this.DistanceOriginRay, this.Impact);
                         }
                         break;
 

@@ -77,3 +77,4 @@ crashlytics-build.properties
 /.idea
 .vscode/extensions.json
 .vscode/launch.json
+*.meta

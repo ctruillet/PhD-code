@@ -150,10 +150,10 @@ public class ExpeManagerOccultation : mqttController, IMixedRealityInputActionHa
     void Update(){
         // Changement d'état
         if(State != PreviousState){
-            if(!IsMQTTConnected && PreviousState != STATE.WAITING){
-                State = PreviousState;
-                return;
-            }
+            // if(!IsMQTTConnected && PreviousState != STATE.WAITING){
+            //     State = PreviousState;
+            //     return;
+            // }
             Debug.Log("State changed to " + State);
 
             PreviousState = State;
@@ -848,20 +848,21 @@ public class ExpeManagerOccultation : mqttController, IMixedRealityInputActionHa
         Targets_Far.Clear();
 
         foreach(GameObject obj in GameObject.FindGameObjectsWithTag("Object")){
-            if(!obj.name.Contains("Target"))
-                continue;
+            Targets_Near.Add(obj);
+            // if(!obj.name.Contains("Target"))
+            //     continue;
 
-            switch(obj.transform.parent.parent.parent.name){
-                case "Far":
-                    Targets_Far.Add(obj);
-                    break;
-                case "Middle":
-                    Targets_Middle.Add(obj);
-                    break;
-                case "Near":
-                    Targets_Near.Add(obj);
-                    break;
-            }
+            // switch(obj.transform.parent.parent.parent.name){
+            //     case "Far":
+            //         Targets_Far.Add(obj);
+            //         break;
+            //     case "Middle":
+            //         Targets_Middle.Add(obj);
+            //         break;
+            //     case "Near":
+            //         Targets_Near.Add(obj);
+            //         break;
+            // }
         }
     }
 
@@ -878,27 +879,30 @@ public class ExpeManagerOccultation : mqttController, IMixedRealityInputActionHa
                 nbRepetion = 1;
 
                 List<GameObject> selectedTargets = new List<GameObject>();
+                for(int i=0; i<8; i++){
+                    selectedTargets.Add(listOfTargets[i]);
+                }
 
-                // Select two near targets that are next to each other
-                int nearIndex1 = UnityEngine.Random.Range(0, 4) * 2;
-                selectedTargets.Add(Targets_Near[nearIndex1]);
-                selectedTargets.Add(Targets_Near[nearIndex1 + 1]);
+                // // Select two near targets that are next to each other
+                // int nearIndex1 = UnityEngine.Random.Range(0, 4) * 2;
+                // selectedTargets.Add(Targets_Near[nearIndex1]);
+                // selectedTargets.Add(Targets_Near[nearIndex1 + 1]);
 
-                // Select two far targets that are not next to each other
-                int farIndex1 = UnityEngine.Random.Range(0, 4) * 2;
-                int farIndex2;
-                do{
-                    farIndex2 = UnityEngine.Random.Range(0, 4) * 2;
-                } while (Mathf.Abs(farIndex1 - farIndex2) < 2);
-                selectedTargets.Add(Targets_Far[farIndex1]);
-                selectedTargets.Add(Targets_Far[farIndex2]);
+                // // Select two far targets that are not next to each other
+                // int farIndex1 = UnityEngine.Random.Range(0, 4) * 2;
+                // int farIndex2;
+                // do{
+                //     farIndex2 = UnityEngine.Random.Range(0, 4) * 2;
+                // } while (Mathf.Abs(farIndex1 - farIndex2) < 2);
+                // selectedTargets.Add(Targets_Far[farIndex1]);
+                // selectedTargets.Add(Targets_Far[farIndex2]);
 
-                // Select one near target and one far target
-                selectedTargets.Add(Targets_Near[UnityEngine.Random.Range(0, 8)]);
-                selectedTargets.Add(Targets_Far[UnityEngine.Random.Range(0, 8)]);
+                // // Select one near target and one far target
+                // selectedTargets.Add(Targets_Near[UnityEngine.Random.Range(0, 8)]);
+                // selectedTargets.Add(Targets_Far[UnityEngine.Random.Range(0, 8)]);
 
                 CurrentTargets = selectedTargets;
-                CurrentTargets.Add(CurrentTargets[CurrentTargets.Count-1]);
+                // CurrentTargets.Add(CurrentTargets[CurrentTargets.Count-1]);
                 return;
             case STATE.EXPERIMENT:
                 listOfTargets = new List<GameObject>();
@@ -1403,6 +1407,7 @@ public class ExpeManagerOccultation : mqttController, IMixedRealityInputActionHa
         }
     }
     private void SendLog(){
+        return;
         var OriginOfRay = FeedBackManager.Origin;
 
         var LinkBetweenTargets = GetLinkBetweenTargets(GameObjectsTargets);
